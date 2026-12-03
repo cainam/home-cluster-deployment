@@ -47,7 +47,7 @@ buildah containers --json \
     done
 
 # prune
-podman image prune --force
+pgrep -f '(^|/)([p]odman(-remote)?|[b]uildah) (build|bud)([[:space:]]|$)' >/dev/null || podman image prune --force
 
 # keep the two most recent versions
 podman image ls --format json \

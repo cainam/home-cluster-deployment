@@ -14,7 +14,8 @@ builder:
   env: |
       ENV PKGDIR="/packages/aarch64-unknown-linux-musl"
       ENV DISTDIR="/distfiles"
-      ENV FEATURES="-parallel-fetch nodoc noinfo noman binpkg-multi-instance -ipc-sandbox -network-sandbox -pid-sandbox" # noclean for debugging
+      ENV XFEATURES="noclean for debugging"
+      ENV FEATURES="-parallel-fetch nodoc noinfo noman binpkg-multi-instance -ipc-sandbox -network-sandbox -pid-sandbox" 
       ENV EMERGE_DEFAULT_OPTS="--buildpkg y --usepkg y --binpkg-respect-use=y --quiet-build --binpkg-changed-deps=y -v --tree"
       ENV USE="bindist threads -nls -X -gnome -gtk -kde -qt4 -cups -alsa -cups -ipv6 -pppd -gdbm -gpm -pam -ncurses -debug -doc -kerberos -ldap -pam -perl -systemd -tcl -test -su -seccomp -udev -systemd -dhcp"
       ENV static_libs_use="-static-libs"
