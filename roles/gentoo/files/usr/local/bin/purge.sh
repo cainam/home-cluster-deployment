@@ -52,7 +52,11 @@ pgrep -f '(^|/)([p]odman(-remote)?|[b]uildah) (build|bud)([[:space:]]|$)' >/dev/
 # keep the two most recent versions
 podman image ls --format json \
   | jq -r '
-      group_by(.Repository)[]
+      map(select(
+        (.Repository // "") != "" and (.Repository // "") != "<none>" and
+        (.Tag // "") != "" and (.Tag // "") != "<none>"
+      ))
+      | group_by(.Repository)[]
       | sort_by(.Created)
       | reverse
       | .[2:][]
