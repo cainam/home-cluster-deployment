@@ -5,8 +5,8 @@ builder:
   makeopts: "-j4"
   chost: 'aarch64-unknown-linux-musl'
   stage3_base: stage3-arm64-musl-hardened-openrc
-  stage3_date: 20261115T234600Z
-  portage: 20261120
+  stage3_date: 20261206T234605Z
+  portage: 20261208
   portage_container: "portage"
   local_overlay_dir: /portage-local
   local_overlay_name: private-repo
@@ -26,9 +26,10 @@ builder:
       ENV ACCEPT_LICENSE="*"
       ENV MAKEOPTS="-j3"
   configure_builder: |
+      set -x
       python_version=3.14
       echo 'GROUP ( libgcc_eh.a libgcc.a )' > $(stat --format="%n" /usr/lib/gcc/aarch64-unknown-linux-musl/*/libgcc_s.so)
-      mkdir -p /etc/portage/package.{accept_keywords,unmask,mask,use} /etc/portage/repos.conf/
+      mkdir -p /etc/portage/package.{accept_keywords,unmask,mask,use} /etc/portage/repos.conf/ /etc/portage/env
       echo 'INSTALL_MASK="${INSTALL_MASK} /usr/share/doc /usr/share/info"' >>  /etc/portage/make.conf
       echo -e '[gentoo]\nlocation = /var/db/repos/gentoo' > /etc/portage/repos.conf/gentoo.conf
       echo 'DISTDIR="/distfiles"' >> /etc/portage/make.conf
@@ -36,11 +37,14 @@ builder:
       sys-devel/binutils gold
       dev-vcs/git -perl
       app-crypt/pinentry ncurses
+      dev-libs/elfutils -debuginfod
+      sys-devel/binutils -debuginfod
       */* PYTHON_TARGETS: -* python${python_version//./_}
       */* PYTHON_SINGLE_TARGET: -* python${python_version//./_}
       EOF
-      # echo -e "[local]\nlocation = /portage-local\npriority = 9999" > /etc/portage/repos.conf/local.conf
       echo -e "[{{ builder.local_overlay_name }}]\nlocation = {{ builder.local_overlay_dir }}\npriority = 9999" > /etc/portage/repos.conf/local.conf
+      echo 'dev-libs/elfutils musl-assert-perror.conf' >> /etc/portage/package.env
+      echo 'CPPFLAGS="${CPPFLAGS} -include assert.h -Dassert_perror\(e\)=assert\(\(e\)==0\)"' > /etc/portage/env/musl-assert-perror.conf
 
       # mask all unwanted python version
       set -x

@@ -129,6 +129,12 @@
   set_fact:
     my_role_path: "{{ role_path }}"
 
+- name: Read Raspberry Pi model from device tree
+  ansible.builtin.slurp:
+    path: /proc/device-tree/model
+  register: pi_model_raw
+  failed_when: false
+
 - name: deploy etc from templates
   include_role:
     name: shared_helper

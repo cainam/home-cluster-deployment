@@ -1,7 +1,7 @@
 sys-cluster/glusterfs -ipv6 debug
 net-proxy/haproxy -slz
 sys-libs/glibc userlocales
-dev-embedded/rpi-eeprom pi4
+dev-embedded/rpi-eeprom {{ ((pi_model_raw.content | default('') | b64decode | lower | regex_search('pi [0-9]+')) | default('other', true)) | replace(' ', '') }}
 >=sys-devel/binutils-2.40-r4 gold
 >=net-firewall/iptables-1.8.10 nftables
 net-firewall/nftables json
