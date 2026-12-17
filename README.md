@@ -166,4 +166,15 @@ TODO:
 - deploy_gentoo + emerge: output to gluster volume to be read and shown by infopage 
 - hydra: dynamic svcPort, not apps.yaml config => internal_admin_port and admin_port can be different, same for public
 
+Weg 2: Zwei getrennte Binpkgs auf dem Pi 4 bauen (Ohne Overlay)
+Falls du kein eigenes Ebuild pflegen willst, kannst du auf dem Pi 4 das Paket einfach zweimal als reines Binärpaket bauen – einmal für sich selbst und einmal mit geänderten USE-Flags nur für den binpkg-Cache (--buildpkgonly / -B):
+
+    Normal für den Pi 4 bauen und installieren:```bash
+    USE="pi4 -pi5" emerge -av --buildpkg dev-embedded/rpi-eeprom
+
+2.  **Zusätzlich ein Binpkg für den Pi 5 bauen (ohne es auf dem Pi 4 zu installieren):**```bash
+USE="-pi4 pi5" emerge -B dev-embedded/rpi-eeprom
+
+Wichtiger Hinweis zu Weg 2:
+Damit Portage im PKGDIR mehrere Binärpakete desselben Pakets mit unterschiedlichen USE-Flags speichern kann, ohne das alte zu überschreiben, muss in deiner /etc/portage/make.conf auf dem Pi 4 zwingend FEATURES="binpkg-multi-instance" aktiviert sein (ist bei neueren Gentoo-Installationen oft schon Standard).
 
