@@ -155,26 +155,12 @@ TODO:
 - longhorn: see to run less privileged, e.g. replace hostpath by something elese e.g. for the socke in /var/lib/kubelet/plugins/driver.longhorn.io/
 - init node: lib/firmware and lib/modules commented out => need to find a generic solution from scratch to install a node => bootstrap script, generated via playbook from the config, packed with the data into a tar
 - lifeness and readiness probes: generate from application config
-- image builder: add downstream images to build (if python is build, rebuild fastapi
 - var/images: split build script snippet so multiple required images can be used (e.g. traefik has go and nodejs, so run a part on go builder, another on nodejs builder), but: how to handle data like libc which is already there, image would blow up with simple COPY-from instruction
 - use different /etc/portage between builder deploys and image-root deploys: PORTAGE_CONFIGROOT=/path/to/container-config 
 - OS + image vulnerability scan using trivy 
   - DONE image build, can scan mapped fs and mapped image tar
   - integrate in builder (check if trivy is available, scan image before push and fail or continue)
 - test of model change to openai/gpt-oss-20b on 03.ß7.
-- nodejs: compile with only two poarallel jobs
 - deploy_gentoo + emerge: output to gluster volume to be read and shown by infopage 
-- hydra: dynamic svcPort, not apps.yaml config => internal_admin_port and admin_port can be different, same for public
 
-Weg 2: Zwei getrennte Binpkgs auf dem Pi 4 bauen (Ohne Overlay)
-Falls du kein eigenes Ebuild pflegen willst, kannst du auf dem Pi 4 das Paket einfach zweimal als reines Binärpaket bauen – einmal für sich selbst und einmal mit geänderten USE-Flags nur für den binpkg-Cache (--buildpkgonly / -B):
-
-    Normal für den Pi 4 bauen und installieren:```bash
-    USE="pi4 -pi5" emerge -av --buildpkg dev-embedded/rpi-eeprom
-
-2.  **Zusätzlich ein Binpkg für den Pi 5 bauen (ohne es auf dem Pi 4 zu installieren):**```bash
-USE="-pi4 pi5" emerge -B dev-embedded/rpi-eeprom
-
-Wichtiger Hinweis zu Weg 2:
-Damit Portage im PKGDIR mehrere Binärpakete desselben Pakets mit unterschiedlichen USE-Flags speichern kann, ohne das alte zu überschreiben, muss in deiner /etc/portage/make.conf auf dem Pi 4 zwingend FEATURES="binpkg-multi-instance" aktiviert sein (ist bei neueren Gentoo-Installationen oft schon Standard).
-
+- image builder: add downstream images to build (if python is build, rebuild fastapi => implemented, rebuild fact: test

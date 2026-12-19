@@ -16,7 +16,7 @@ software:
       params:
         repo: flannel-io/cni-plugin
   traefik:
-    version: v3.8.2
+    version: v3.8.3
     installed:
       pattern: "traefik"
     latest:
@@ -24,7 +24,7 @@ software:
       params:
         repo: traefik/traefik
   istio:
-    version: 1.32.1
+    version: 1.32.2
     installed:
       pattern: "istio"
     latest:
@@ -61,7 +61,7 @@ software:
       params: 
         repo: kubernetes-sigs/descheduler
   home-assistant:
-    version: "2026.11.3"
+    version: 2026.12.2
     installed:
       pattern: "home-assistant:"
     latest:
@@ -118,7 +118,7 @@ software:
       params:
         repo: ory/hydra
   longhorn:
-    version: v1.12.1
+    version: v1.13.1
     installed:
       pattern: "longhorn-ui:"
     latest:

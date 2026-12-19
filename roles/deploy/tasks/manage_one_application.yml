@@ -13,7 +13,6 @@
   - block:
     - name: "{{ name_prefix }} application playbook - additional_images - playbook run}}"
       vars:
-        var_additional_images: "_additional_images_playbook"
         kustomize_dir: "{{ application_playbooks[application.key].kustomize | default(omit) }}"
         registry_path: "{{ k8s_namespace.key }}"
       include_tasks: "{{ application_playbooks[application.key]['additional_images_playbook'] }}"
@@ -21,7 +20,7 @@
 
   - name: "{{ name_prefix }} update images variables"
     vars:
-      additional_images: "{{ _additional_images_playbook|default([]) + _my_images_list.images|default([]) }}"
+      additional_images: "{{ application_playbooks[application.key].vars.images|default([]) + _my_images_list.images|default([]) }}"
     set_fact:
       current_app_images: "{{ images|default([]) + additional_images }}"
       current_limit_images: "{{ application.value.images|default([]) + (additional_images | map(attribute='name')|list|default([])) }}"

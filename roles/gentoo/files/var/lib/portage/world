@@ -19,7 +19,6 @@ net-analyzer/traceroute
 net-firewall/ebtables
 net-fs/autofs
 net-fs/nfs-utils
-net-misc/ntp
 net-proxy/haproxy
 net-wireless/bluez
 net-wireless/iw

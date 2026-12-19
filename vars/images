@@ -1,30 +1,50 @@
 images:
 - name: base
   section: local
-  type: gentoo-image-builder
   test: sh -c 'busybox sh --help'
   build:
     packages: busybox
     configure_rootfs_build: |
-      echo "sys-apps/busybox savedconfig" > /etc/portage/package.use/busybox
+      echo "sys-apps/busybox savedconfig" > "${PORTAGE_CONFIGROOT}"/package.use/busybox
       EBUILD=$(equery w sys-apps/busybox | head -n1)
       ebuild "$EBUILD" clean unpack configure
       CONFIG_FILE=$(stat --printf="%n" $(portageq envvar PORTAGE_TMPDIR)/portage/*/busybox*/work/busybox*/.config)
-      install -D --mode=644 ${CONFIG_FILE} /etc/portage/savedconfig/sys-apps/busybox
-      sed -i '/CONFIG_CROND\|CONFIG_AT\|CONFIG_FEATURE_MMC\|CONFIG_FEATURE_USB\|CONFIG_FEATURE_MTD\|CONFIG_PPP\|CONFIG_SLIP\|CONFIG_TELNET\|CONFIG_TFTP\|CONFIG_FTP\|CONFIG_WATCHDOG\|CONFIG_HWCLOCK\|CONFIG_DMESG\|CONFIG_BUNZIP\|CONFIG_BZ\|DHCP\|CONFIG_INIT\|CONFIG_RUN_INIT/s/=y$/=n/' /etc/portage/savedconfig/sys-apps/busybox
+      install -D --mode=644 ${CONFIG_FILE} "${PORTAGE_CONFIGROOT}"/savedconfig/sys-apps/busybox
+      sed -i '/CONFIG_CROND\|CONFIG_AT\|CONFIG_FEATURE_MMC\|CONFIG_FEATURE_USB\|CONFIG_FEATURE_MTD\|CONFIG_PPP\|CONFIG_SLIP\|CONFIG_TELNET\|CONFIG_TFTP\|CONFIG_FTP\|CONFIG_WATCHDOG\|CONFIG_HWCLOCK\|CONFIG_DMESG\|CONFIG_BUNZIP\|CONFIG_BZ\|DHCP\|CONFIG_INIT\|CONFIG_RUN_INIT/s/=y$/=n/' "${PORTAGE_CONFIGROOT}"/savedconfig/sys-apps/busybox
     finish_rootfs_build: ln -s usr/lib "${ROOT}/lib" && "${ROOT}"/bin/busybox --install "${ROOT}/bin"
 
 - name: claude
   section: local
-  type: gentoo-image-builder
   requires:
   - curl
   build:
     packages: dev-util/claude-code app-misc/jq app-shells/bash dev-python/pip
 
+- name: ruby
+  section: local
+  requires:
+  - base
+  build:
+    packages: dev-lang/ruby
+
+- name: opencode
+  section: local
+  requires:
+  - base
+  build:
+    configure_rootfs_build: |
+      curl -L https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64-musl.zip --output bun.zip
+      unzip -x bun.zip 
+      mv bun-linux-aarch64-musl/bun /usr/local/bin/
+      bun --version
+      git clone -b v2.6.4 --depth 1 --single-branch https://github.com/anomalyco/opencode.git
+      cd opencode/
+      bun install
+      bun run --cwd packages/cli script/build.ts --single --skip-web-ui
+      cp -dp ./packages/cli/dist/cli-linux-arm64/bin/opencode "${ROOT}"/usr/bin/
+
 - name: curl
   section: local
-  type: gentoo-image-builder
   requires:
   - base
   build:
@@ -32,7 +52,6 @@ images:
 
 - name: go
   section: local
-  type: gentoo-image-builder
   requires:
   - base
   build:
@@ -58,7 +77,6 @@ images:
 
 - name: nodejs
   section: local
-  type: gentoo-image-builder
   requires:
   - base
   build:
@@ -76,9 +94,6 @@ images:
   section: local
   requires:
   - base
-  Xenv:
-    LD_LIBRARY_PATH: /usr/local/lib
-  type: gentoo-image-builder
   build:
     packages: "dev-python/packaging dev-python/gpep517"
     configure_rootfs_build: |
@@ -96,7 +111,6 @@ images:
   section: auth
   requires:
   - python3
-  type: gentoo-image-builder
   env:
     PATH: /py_env/bin:/usr/bin:/bin
     PYTHONPATH: /py_env/lib/site-packages
@@ -112,7 +126,6 @@ images:
   section: local
   requires:
   - python3
-  type: gentoo-image-builder
   env:
     PATH: /py_env/bin:/usr/bin:/bin
     PYTHONPATH: /py_env/lib/python/site-packages
