@@ -14,6 +14,7 @@
       depth: 1
       force: yes
     delegate_to: localhost
+    run_once: true
 
 - block:
   - name: add missing namespaces to net.routes

@@ -44,7 +44,6 @@
   loop: "{{ applications | dict2items }}"
   loop_control:
     loop_var: k8s_namespace
-  run_once: true
 
 - name: "list volumes to keep"
   debug:

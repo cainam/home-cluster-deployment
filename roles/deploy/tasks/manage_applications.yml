@@ -5,9 +5,17 @@
 - name: "ensure namespace {{ ns }} exists"
   shell: kubectl get namespace {{ ns }} > /dev/null 2>&1 || kubectl create namespace {{ ns }}
 
+- name: "namespace: {{ ns }} - manage storage for applications"
+  include_tasks: manage_application_storage.yaml
+  loop: "{{ k8s_namespace.value | dict2items }}"
+  loop_control:
+    loop_var: application
+  when: application.value.install is not defined or application.value.install
+
 - name: "namespace: {{ ns }} - manage applications"
   include_tasks: manage_one_application.yml
   loop: "{{ k8s_namespace.value | dict2items }}"
   loop_control:
     loop_var: application
   when: application.value.install is not defined or application.value.install
+  run_once: true
