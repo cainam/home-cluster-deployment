@@ -62,6 +62,7 @@
     loop_control:
       loop_var: storage
   when:
+    - false
     - application.value.storage is defined
     # dependency-only apps (install: false) are not deployed, so no storage is prepared
     - application.value.install is not defined or application.value.install

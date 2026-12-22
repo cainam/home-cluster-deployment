@@ -17,9 +17,9 @@ all:
       - worker
       node_ipv6: fd8f:1f5c:2459:0::25/64
     k8s-1-int.adm13:
-      boot_root: /dev/mmcblk0p2
-      boot_uuid: E183-594D
-      data_uuid: 2c2a02d6-495f-4957-ac0a-db26c070a4cf
+      boot_root: PARTUUID=5b3250f9-03
+      boot_uuid: 5B75-608C
+      xxdata_uuid: 2c2a02d6-495f-4957-ac0a-db26c070a4cf
       system_roles:
       - control_plane
       node_ipv6: fd8f:1f5c:2459:0::21/64

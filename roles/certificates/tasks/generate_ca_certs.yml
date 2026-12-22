@@ -1,10 +1,6 @@
 ---
 
-#- name: generate_ca_certs | Set root CA path
-#  ansible.builtin.set_fact:
-#    ca_root_path: "{{ ca_path }}/rootCA"
-
-- name: init_ca | Ensure ca_path exists
+- name: init_ca | Ensure ca directories exist
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -19,7 +15,6 @@
     - "{{ ca_root_path }}/{{ ca_requests_path }}"
     - "{{ ca_root_path }}/{{ ca_subject_keys_path }}"
 
-# verify if CAs are expired
 - name: init_ca | Check if root CA certificate exists and is valid
   community.crypto.x509_certificate_info:
     path: "{{ ca_root_path }}/{{ ca_root_certificate_path }}"
@@ -34,20 +29,19 @@
 
 - name: init_ca | Set renewal flags
   ansible.builtin.set_fact:
-    root_ca_expired: >-
-      {{ root_ca_info.failed or (root_ca_info.expired | default(true)) }}
+    root_ca_expired: "{{ root_ca_info.failed or (root_ca_info.expired | default(true)) }}"
     ca_expired: >-
       {{ ca_info.failed or (ca_info.expired | default(true)) or
          root_ca_info.failed or (root_ca_info.expired | default(true)) }}
 
-- name: init_ca | Generate ca key
+- name: init_ca | Generate root CA key
   community.crypto.openssl_privatekey:
     path: "{{ ca_root_path }}/{{ ca_root_privatekey_path }}"
     passphrase: "{{ certificates_configuration.ca_passphrase }}"
     cipher: auto
     force: "{{ root_ca_expired }}"
 
-- name: generate_ca_certs | Generate root ca certificate signing request
+- name: generate_ca_certs | Generate root CA certificate signing request
   community.crypto.openssl_csr:
     path: "{{ ca_root_path }}/{{ ca_root_csr_path }}"
     privatekey_path: "{{ ca_root_path }}/{{ ca_root_privatekey_path }}"
@@ -67,9 +61,9 @@
     key_usage_critical: true
     force: "{{ root_ca_expired }}"
 
-- name: generate_ca_certs | Generate root ca certificate
+- name: generate_ca_certs | Generate root CA certificate
   community.crypto.x509_certificate:
-    provider: "selfsigned"
+    provider: selfsigned
     privatekey_path: "{{ ca_root_path }}/{{ ca_root_privatekey_path }}"
     privatekey_passphrase: "{{ certificates_configuration.ca_passphrase }}"
     path: "{{ ca_root_path }}/{{ ca_root_certificate_path }}"
@@ -77,14 +71,14 @@
     selfsigned_not_after: "+3650d"
     force: "{{ root_ca_expired }}"
 
-- name: init_ca | Generate ca key
+- name: init_ca | Generate CA key
   community.crypto.openssl_privatekey:
     path: "{{ ca_path }}/{{ ca_privatekey_path }}"
     passphrase: "{{ certificates_configuration.ca_passphrase }}"
     cipher: auto
     force: "{{ ca_expired }}"
 
-- name: generate_ca_certs | Generate ca certificate signing request
+- name: generate_ca_certs | Generate CA certificate signing request
   community.crypto.openssl_csr:
     path: "{{ ca_root_path }}/{{ ca_csr_path }}"
     privatekey_path: "{{ ca_path }}/{{ ca_privatekey_path }}"
@@ -104,16 +98,15 @@
     key_usage_critical: true
     force: "{{ ca_expired }}"
 
-- name: generate_ca_certs | Generate ca certificate
+- name: generate_ca_certs | Generate CA certificate
   community.crypto.x509_certificate:
-    provider: "ownca"
+    provider: ownca
     privatekey_path: "{{ ca_path }}/{{ ca_privatekey_path }}"
     privatekey_passphrase: "{{ certificates_configuration.ca_passphrase }}"
     path: "{{ ca_root_path }}/{{ ca_certificate_path }}"
     csr_path: "{{ ca_root_path }}/{{ ca_csr_path }}"
-    ownca_not_after: "+3650d"
     ownca_path: "{{ ca_root_path }}/{{ ca_root_certificate_path }}"
     ownca_privatekey_path: "{{ ca_root_path }}/{{ ca_root_privatekey_path }}"
     ownca_privatekey_passphrase: "{{ certificates_configuration.ca_passphrase }}"
+    ownca_not_after: "+3650d"
     force: "{{ ca_expired }}"
-

@@ -163,4 +163,3 @@ TODO:
 - test of model change to openai/gpt-oss-20b on 03.ß7.
 - deploy_gentoo + emerge: output to gluster volume to be read and shown by infopage 
 
-- image builder: add downstream images to build (if python is build, rebuild fastapi => implemented, rebuild fact: test

@@ -2,25 +2,28 @@
 
 - name: requests | Issue a key and certificate
   when:
-    - (request.state is not defined) or (request.state == 'present')
+    - request.state is not defined or request.state == 'present'
   block:
-    - debug:
-        msg: "request:\n{{request}}"
-    - name: Check if the certificate exists and is valid 5 days from now
+    - name: requests | Check if the certificate exists
+      ansible.builtin.stat:
+        path: "{{ ca_path }}/{{ ca_certs_path }}/{{ request.name | default(request) }}.crt"
+      register: cert_stat
+
+    - name: requests | Check if the certificate is valid
       community.crypto.x509_certificate_info:
         path: "{{ ca_path }}/{{ ca_certs_path }}/{{ request.name | default(request) }}.crt"
         valid_at:
           five_days_from_now: "+5d"
       register: cert_info
+      when: cert_stat.stat.exists
       failed_when: false
 
     - name: requests | Generate requested key
       community.crypto.openssl_privatekey:
         path: "{{ ca_path }}/{{ ca_subject_keys_path }}/{{ request.name | default(request) }}.pem"
         passphrase: "{{ request.passphrase | default(omit) }}"
-        cipher: "{{ 'auto' if request.passphrase is defined else omit }}"
 
-    - name: requests | Generate requested certificate signing request
+    - name: requests | Generate requested CSR
       community.crypto.openssl_csr:
         path: "{{ ca_path }}/{{ ca_requests_path }}/{{ request.name | default(request) }}.csr"
         privatekey_path: "{{ ca_path }}/{{ ca_subject_keys_path }}/{{ request.name | default(request) }}.pem"
@@ -33,26 +36,27 @@
         subject_alt_name: "{{ request.alt_names | map('regex_replace', '^', 'DNS:') | list | join(',') if request.alt_names is defined else omit }}"
 
     - name: requests | Generate requested certificate
-      community.crypto.x509_certificate: #_pipe:
+      community.crypto.x509_certificate:
         csr_path: "{{ ca_path }}/{{ ca_requests_path }}/{{ request.name | default(request) }}.csr"
         provider: ownca
         ownca_path: "{{ ca_root_path }}/{{ ca_certificate_path }}"
         ownca_privatekey_path: "{{ ca_path }}/{{ ca_privatekey_path }}"
         ownca_privatekey_passphrase: "{{ certificates_configuration.ca_passphrase }}"
-        ownca_not_after: +365d  # valid for one year
-        ownca_not_before: "-1d"  # valid since yesterday
-        force: "{{ cert_info.exists is not defined or not cert_info.exists or not cert_info.valid_at.five_days_from_now }}"
+        ownca_not_after: "+365d"
+        ownca_not_before: "-1d"
+        force: "{{ not cert_stat.stat.exists or not (cert_info.valid_at.five_days_from_now | default(false)) }}"
         path: "{{ ca_path }}/{{ ca_certs_path }}/{{ request.name | default(request) }}.crt"
 
     - block:
       - name: requests | read cert
-        slurp:
+        ansible.builtin.slurp:
           src: "{{ ca_path }}/{{ ca_certs_path }}/{{ request.name | default(request) }}.crt"
         register: cert
       - name: requests | read key
-        slurp:
+        ansible.builtin.slurp:
           src: "{{ ca_path }}/{{ ca_subject_keys_path }}/{{ request.name | default(request) }}.pem"
         register: key
-      - set_fact:
-          "{{ cert_results_var }}": "{{ lookup('vars', cert_results_var)|default({})|combine({request.name: {'key': key.content | b64decode, 'cert':cert.content | b64decode} }) }}"
-      when: cert_results_var is defined
+      - name: requests | collect results
+        ansible.builtin.set_fact:
+          "{{ cert_results_var }}": "{{ (lookup('vars', cert_results_var) | default({})) | combine({request.name | default(request): {'key': key.content | b64decode, 'cert': cert.content | b64decode}}) }}"
+        when: cert_results_var is defined

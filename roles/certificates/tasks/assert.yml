@@ -1,35 +1,50 @@
 ---
 
-- name: assert | Test ca_requests
+- name: assert | ca_init is a boolean
   ansible.builtin.assert:
     that:
-      - ca_requests is iterable
-    quiet: true
-  when:
-    - ca_requests is defined
+      - ca_init is defined and ca_init is boolean
+  when: ca_init is defined
 
-- name: assert | Test item of ca_requests
+- name: assert | ca_requests is iterable
+  ansible.builtin.assert:
+    that: ca_requests is iterable
+  when: ca_requests is defined
+
+- name: assert | ca_requests items are strings or mappings
   ansible.builtin.assert:
     that:
-      - item is string or
-        item is iterable
+      - item is string or item is mapping
       - item is not none
-    quiet: true
-  loop: "{{ ca_requests }}"
-  when:
-    - ca_requests is defined
-    - item.name is defined
+      - item is not mapping or item.name is defined
+  loop: "{{ ca_requests | default([]) }}"
+  loop_control:
+    loop_var: item
+  when: ca_requests is defined
 
-- name: assert | Test variables defined?, string?, not none?
+- name: assert | required path variables are defined
   ansible.builtin.assert:
     that:
-    - ca_private_path is defined and ca_private_path is string and ca_private_path is not none
-    - ca_certs_path is defined and ca_certs_path is string and ca_certs_path is not none
-    - ca_privatekey_path is defined and ca_privatekey_path is string and ca_privatekey_path is not none
-    - ca_csr_path is defined and ca_csr_path is string and ca_csr_path is not none
-    - ca_certificate_path is defined and ca_certificate_path is string and ca_certificate_path is not none
-    - certificates_configuration is defined and certificates_configuration is mapping
-    - certificates_configuration.cert_path is defined and certificates_configuration.cert_path is string and certificates_configuration.cert_path is not none
-    - certificates_configuration.ca_common_name is defined and certificates_configuration.ca_common_name is string and (certificates_configuration.ca_common_name|length > 0)
-    - certificates_configuration.ca_passphrase is defined and certificates_configuration.ca_passphrase is string and certificates_configuration.ca_passphrase is not none
+      - ca_path is defined and ca_path is string
+      - ca_root_path is defined and ca_root_path is string
+      - ca_private_path is defined and ca_private_path is string
+      - ca_certs_path is defined and ca_certs_path is string
+      - ca_requests_path is defined and ca_requests_path is string
+      - ca_subject_keys_path is defined and ca_subject_keys_path is string
+      - ca_privatekey_path is defined and ca_privatekey_path is string
+      - ca_csr_path is defined and ca_csr_path is string
+      - ca_certificate_path is defined and ca_certificate_path is string
+      - ca_root_privatekey_path is defined and ca_root_privatekey_path is string
+      - ca_root_csr_path is defined and ca_root_csr_path is string
+      - ca_root_certificate_path is defined and ca_root_certificate_path is string
+      - ca_root_common_name is defined and ca_root_common_name is string and ca_root_common_name | length > 0
+    quiet: true
+
+- name: assert | certificates_configuration is a mapping with required keys
+  ansible.builtin.assert:
+    that:
+      - certificates_configuration is defined and certificates_configuration is mapping
+      - certificates_configuration.cert_path is defined and certificates_configuration.cert_path is string
+      - certificates_configuration.ca_common_name is defined and certificates_configuration.ca_common_name is string and certificates_configuration.ca_common_name | length > 0
+      - certificates_configuration.ca_passphrase is defined and certificates_configuration.ca_passphrase is string
     quiet: true

@@ -102,12 +102,8 @@ applications:
         user: "{{ service_secrets | selectattr('type', 'match', 'db') | selectattr('name', 'match', 'postgres') | map(attribute='values') | map(attribute='username') | first }}"
         pass: "{{ service_secrets | selectattr('type', 'match', 'db') | selectattr('name', 'match', 'postgres') | map(attribute='values') | map(attribute='password') | first }}"
         trustedSubnet: "{{ k8s.podSubnet }}"
-        runAs: "{{ lookup('pipe', 'id -u postgres') | int }}"
         dataPath: /var/lib/postgresql
         confPath: /conf
-      vars:
-        service_name: postgres
-        service_port: 5432
       storage: 
       - name: data-postgres-0
         type: longhorn
