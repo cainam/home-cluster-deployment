@@ -14,7 +14,7 @@
       
   - name: app:{{ app }} add volume to be kept
     set_fact:
-      keep_volumes: "{{ keep_volumes +[storage.name] }}"
+      keep_volumes: "{{ keep_volumes + [storage.name] }}"
     run_once: true
     when: outside_k8s is not defined
   
@@ -27,6 +27,8 @@
   
 - block:
   - name: app:{{ app }} PersistentVolume
+    run_once: true
+    delegate_to: "{{ k8s_host }}"
     shell: |
         set -x
         kubectl apply -f - <<EOF

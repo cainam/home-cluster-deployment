@@ -5,14 +5,15 @@
     loop: "{{ applications[k8s_namespace.key][application.key].storage }}"
     loop_control:
       loop_var: storage
+
   - name: "{{ name_prefix }} storage"
     vars:
       app: "{{ application.key }}"
     include_tasks: common/storage.yml
     loop: "{{ applications[k8s_namespace.key][application.key].storage }}"
-    run_once: true
     loop_control:
       loop_var: storage
+
   - name: "{{ name_prefix }} install storage content"
     include_tasks: storage_content.yaml
     when: storage.config is defined and storage.config

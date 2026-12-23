@@ -1,9 +1,14 @@
 - name: set namespace fact
   set_fact:
     ns: "{{ k8s_namespace.key }}"
+    k8s_host: "{{ _cp_hosts | random }}"
+  vars:
+    _cp_hosts: "{{ groups['all'] | map('extract', hostvars) | selectattr('system_roles', 'defined') | selectattr('system_roles', 'contains', 'control_plane') | map(attribute='inventory_hostname') | list }}"
 
 - name: "ensure namespace {{ ns }} exists"
   shell: kubectl get namespace {{ ns }} > /dev/null 2>&1 || kubectl create namespace {{ ns }}
+  delegate_to: "{{ k8s_host }}"
+  run_once: true
 
 - name: "namespace: {{ ns }} - manage storage for applications"
   include_tasks: manage_application_storage.yaml
@@ -13,7 +18,10 @@
   when: application.value.install is not defined or application.value.install
 
 - name: "namespace: {{ ns }} - manage applications"
-  include_tasks: manage_one_application.yml
+  include_tasks:
+    file: manage_one_application.yml
+    apply:
+      delegate_to: "{{ k8s_host }}"
   loop: "{{ k8s_namespace.value | dict2items }}"
   loop_control:
     loop_var: application

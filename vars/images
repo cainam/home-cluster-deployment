@@ -76,7 +76,6 @@ images:
       mkdir /trivy/.cache/ && HOME=/trivy ./trivy  image --download-db-only && cp -r /trivy "${ROOT}"/
       cp -dp trivy "${ROOT}/bin/"
 
-
 - name: nodejs
   section: local
   requires:
@@ -109,21 +108,6 @@ images:
       mkdir -p "${ROOT}"/home/python
     Xfinish_rootfs_build: mkdir -p "${ROOT}/usr/local/lib"; #for lib in $(find /usr/lib/ -name libgomp.so.1); do cp "${lib}" "${ROOT}/usr/local/lib"; done
 
-- name: python-operator
-  section: auth
-  requires:
-  - python3
-  env:
-    PATH: /py_env/bin:/usr/bin:/bin
-    PYTHONPATH: /py_env/lib/site-packages
-  build:
-    packages: dev-python/idna dev-python/urllib3 dev-python/certifi dev-python/requests
-    finish_rootfs_build: |
-      VIRTUAL_ENV=/py_env
-      python -m venv --system-site-packages "$VIRTUAL_ENV" && . "$VIRTUAL_ENV"/bin/activate && pip install fastapi uvicorn kopf kubernetes
-      ln -s "$VIRTUAL_ENV"/lib/python*/site-packages /py_env/lib/site-packages
-      mv "$VIRTUAL_ENV" ${ROOT}/"$VIRTUAL_ENV"
-      
 - name: fastapi
   section: local
   requires:

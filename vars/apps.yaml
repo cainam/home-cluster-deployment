@@ -115,8 +115,6 @@ applications:
       images:
       - curl
     curator:
-      images:
-      - python-operator
       network: true
       storage:
       - size: 1Mi
