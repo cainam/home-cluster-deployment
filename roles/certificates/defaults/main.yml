@@ -1,0 +1,22 @@
+---
+# Path segments and file names (defaults; override as needed)
+ca_private_path: private
+ca_certs_path: certs
+ca_requests_path: requests
+ca_subject_keys_path: subject_keys
+ca_filename: ca
+
+ca_privatekey_path: "{{ ca_private_path }}/{{ ca_filename }}.key"
+ca_csr_path: "{{ ca_requests_path }}/{{ ca_filename }}.csr"
+ca_certificate_path: "{{ ca_certs_path }}/{{ ca_filename }}.crt"
+
+# Root CA
+ca_root_filename: rootCA
+ca_root_privatekey_path: "{{ ca_private_path }}/{{ ca_root_filename }}.key"
+ca_root_csr_path: "{{ ca_requests_path }}/{{ ca_root_filename }}.csr"
+ca_root_certificate_path: "{{ ca_certs_path }}/{{ ca_root_filename }}.crt"
+ca_root_common_name: "{{ certificates_configuration.ca_common_name }} root CA"
+
+# Full paths, derived from certificates_configuration
+ca_path: "{{ certificates_configuration.cert_path }}/{{ certificates_configuration.ca_common_name }}"
+ca_root_path: "{{ ca_path }}/rootCA"

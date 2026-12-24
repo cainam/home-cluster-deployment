@@ -70,7 +70,7 @@ software:
         repo: homeassistant/home-assistant
         arch: arm64
   registry:
-    version: v3.1.4
+    version: v3.1.5
     latest:
       type: dockerhub
       params:

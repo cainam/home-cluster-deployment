@@ -1,0 +1,8 @@
+---
+galaxy_info:
+  author: certificate-chains maintainers
+  role_name: certificate-chains
+  description: Manage certificate chains (root CA, intermediate CA, and requested leaf certificates)
+  license: MIT
+  min_ansible_version: "2.12"
+dependencies: []

@@ -106,7 +106,6 @@ images:
       groupadd -g 404 python
       useradd -u 4004 -g python -d /home/python python
       mkdir -p "${ROOT}"/home/python
-    Xfinish_rootfs_build: mkdir -p "${ROOT}/usr/local/lib"; #for lib in $(find /usr/lib/ -name libgomp.so.1); do cp "${lib}" "${ROOT}/usr/local/lib"; done
 
 - name: fastapi
   section: local

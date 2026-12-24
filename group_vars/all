@@ -21,6 +21,10 @@ shared_mounts: /shared
 default_platform: arm64
 system_local_certs: /usr/local/share/ca-certificates
 
+image_build:
+  portage_configroot: /portage-image
+
+
 my_certs:
   local_ca_files:
   - "root-ca.crt"
